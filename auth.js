@@ -1,0 +1,27 @@
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://qyuczfpgydgqywgthgrz.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_2NLEuDREplLS9DgUXeA8Tw_f8MJOhCq';
+  if (!window.supabase) return;
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const loginBtn = $('login-btn'), overlay = $('auth-overlay'), close = $('auth-close');
+  const form = $('auth-form'), email = $('auth-email'), password = $('auth-password');
+  const submit = $('auth-submit'), message = $('auth-message'), title = $('auth-title'), sub = $('auth-sub');
+  const toggle = $('auth-toggle'), toggleText = $('auth-toggle-text'), forgot = $('auth-forgot');
+  const avatar = $('auth-avatar'), btnText = $('auth-btn-text');
+  let signUp = false, currentUser = null;
+  const show = (text, type='error') => { message.textContent=text; message.className=`auth-message show ${type}`; };
+  const hide = () => { message.textContent=''; message.className='auth-message'; };
+  const setMode = (value) => { signUp=value; title.textContent=signUp?'Create account':'Sign in'; sub.textContent=signUp?'Join the Signal House community.':'Enter your credentials to continue.'; submit.textContent=signUp?'Create account':'Sign in'; toggle.textContent=signUp?'Sign in':'Sign up'; toggleText.textContent=signUp?'Already have an account?':'New here?'; hide(); form.reset(); };
+  const update = (user) => { currentUser=user; if(user){const name=(user.email||'User').split('@')[0]; loginBtn.classList.add('logged-in'); btnText.textContent=name; avatar.textContent=name.charAt(0).toUpperCase(); loginBtn.title='Click to log out';}else{loginBtn.classList.remove('logged-in');btnText.textContent='Login';avatar.textContent='◉';loginBtn.title='Open login';} };
+  const open = () => { overlay.classList.add('active'); document.body.style.overflow='hidden'; hide(); setTimeout(()=>email.focus(),50); };
+  const closeModal = () => { overlay.classList.remove('active'); document.body.style.overflow=''; hide(); };
+  loginBtn.addEventListener('click',()=>{if(currentUser){if(confirm('Log out of Signal House?'))client.auth.signOut();}else open();});
+  close.addEventListener('click',closeModal); overlay.addEventListener('click',(e)=>{if(e.target===overlay)closeModal();}); document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&overlay.classList.contains('active'))closeModal();});
+  toggle.addEventListener('click',()=>setMode(!signUp));
+  forgot.addEventListener('click',async()=>{const value=email.value.trim();if(!value){show('Enter your email address first.');email.focus();return;}try{const {error}=await client.auth.resetPasswordForEmail(value,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;show('Password reset email sent. Check your inbox.','info');}catch(err){show(err.message||'Unable to send reset email.');}});
+  form.addEventListener('submit',async(e)=>{e.preventDefault();const evalue=email.value.trim(),pvalue=password.value;if(!evalue||!pvalue){show('Please fill in both fields.');return;}submit.disabled=true;submit.textContent=signUp?'Creating…':'Signing in…';hide();try{if(signUp){const {data,error}=await client.auth.signUp({email:evalue,password:pvalue,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;if(!data.session){show('Check your email to confirm your account.','info');}else{update(data.user);show(`Welcome, ${evalue.split('@')[0]}!`,'success');setTimeout(closeModal,900);}}else{const {data,error}=await client.auth.signInWithPassword({email:evalue,password:pvalue});if(error)throw error;update(data.user);show(`Welcome back, ${evalue.split('@')[0]}!`,'success');setTimeout(closeModal,900);}}catch(err){let text=err.message||'Authentication failed.';if(text.includes('Invalid login credentials'))text='Invalid email or password.';if(text.includes('Email not confirmed'))text='Please verify your email address first.';show(text);}finally{submit.disabled=false;submit.textContent=signUp?'Create account':'Sign in';}});
+  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='USER_UPDATED')update(session?.user||null);if(event==='SIGNED_OUT')update(null);});
+  client.auth.getSession().then(({data})=>update(data.session?.user||null)).catch(()=>update(null));
+})();
