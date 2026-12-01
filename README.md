@@ -1,3 +1,5 @@
+![MuseAiBot header](docs/header.png)
+
 # Signal House
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-73f6e8.svg)](LICENSE) [![Static site](https://img.shields.io/badge/format-static%20HTML-9b87f5.svg)](index.html)
