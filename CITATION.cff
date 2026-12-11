@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Meta-Emulator, please cite it as below."
+type: software
+title: Meta-Emulator
+version: 0.1.0
+date-released: 2026-12-10
+abstract: "Signal House License: MIT Static site A dark, animated static front end for the FED-OS / Signal House experience — with a symbol favicon, procedural signal background, comic-tech promotional artwork, centered community pages, gated support flows, and"
+authors:
+  - name: MuseAiBot
+    affiliation: Muse AI
+repository-code: "https://github.com/MuseAiBot/Meta-Emulator"
+url: "https://museaibot.github.io/Meta-Emulator/"
+license: MIT
+keywords:
+  - emulator
+  - fed-os
+  - muse-ai
+  - static-site
+  - museai
+  - museaiagent
+  - museaiagentic
+  - museaiagents
